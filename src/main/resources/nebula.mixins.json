@@ -1,0 +1,7 @@
+{
+  "required": false,
+  "package": "dev.nebula.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["EntityRenderDispatcherMixin", "ParticleManagerMixin"],
+  "injectors": { "defaultRequire": 0 }
+}

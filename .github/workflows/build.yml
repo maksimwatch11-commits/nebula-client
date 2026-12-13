@@ -14,9 +14,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.2.1
-          build-root-directory: nebula-client
-      - run: gradle build --no-daemon --stacktrace
+      - name: Build
         working-directory: nebula-client
+        run: |
+          set +e
+          gradle build --no-daemon --console=plain > build.log 2>&1
+          code=$?
+          grep -E "error:|What went wrong" -A1 build.log | head -12 | while IFS= read -r l; do echo "::error::$l"; done
+          exit $code
       - uses: actions/upload-artifact@v4
         with:
           name: nebula-client-jar

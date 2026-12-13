@@ -62,3 +62,15 @@ Poppins и Fira Sans (Google Fonts, лицензия SIL OFL 1.1) лежат в 
   Aurora Night, Synthwave or Auto cycling. Clock + date, glass buttons, mouse parallax, falling petals / motes / stars.
   Switch scene with the pill in the bottom-right corner; "Классическое меню" returns to the vanilla screen.
 - World projection helpers now expose `Project.pxPerBlock`; kill detection lives in `util/Tracker.java`.
+
+
+## v6 changes
+- **Top Bar**: "NEBULA VISUAL" pill at the top center with FPS and the current track.
+- **Music** (HUD): playlist widget with equalizer, progress, shuffle/repeat, volume, Prev/Play/Next buttons in its settings.
+  Put .ogg or .wav files into `.minecraft/nebula/music` (mp3 is not supported - convert to ogg).
+- **Capes** (Cosmetics): 11 designs, shown on your own character (small mixin on the skin getter).
+- **Texture Pack Creator**: button at the top right of the main menu (also Interface settings). 16x16 pixel editor with
+  pencil, eraser, fill, picker, mirror, HSV color picker, 25 block/item textures, live preview. "Export ZIP" writes
+  `resourcepacks/NebulaPack.zip` (enable it in Options > Resource Packs).
+- **Target ESP: Steam** style (glowing orbs spiralling around the target with fading tails).
+- **Realistic: Sky Style** (Purple Nebula, Pink Sunset, Golden Hour, Aurora, Storm) with drifting cloud wisps.

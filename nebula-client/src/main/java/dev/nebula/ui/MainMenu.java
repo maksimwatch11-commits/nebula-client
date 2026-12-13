@@ -349,6 +349,16 @@ public final class MainMenu extends Screen {
         if (button(c, 2, "Настройки", x, y0 + 62f, half, bh, mx, my, a) && click && ready) mc.setScreen(new OptionsScreen(this, mc.options));
         if (button(c, 3, "Выход", x + half + 6f, y0 + 62f, half, bh, mx, my, a) && click && ready) mc.scheduleStop();
 
+        // texture pack creator (top right)
+        String tp = "Texture Pack Creator";
+        float tpw = Draw.widthF(tp, 8f, true) + 22f;
+        float tpx = w - 10 - tpw;
+        boolean ht = mx >= tpx && mx < tpx + tpw && my >= 10 && my < 30;
+        Draw.rrect(c, tpx, 10, tpw, 20, 10, Draw.alpha(0xFF14141F, (ht ? 0.85f : 0.55f) * a));
+        Draw.hGrad(c, tpx + 10, 29, tpw - 20, 1f, Draw.alpha(Theme.accent(), (ht ? 1f : 0.4f) * a), Draw.alpha(Theme.accent2(), (ht ? 1f : 0.4f) * a));
+        Draw.textMC(c, tp, tpx + tpw / 2f, 20, Draw.alpha(ht ? Theme.TEXT : Theme.MUTED, a), 8f, true);
+        if (ht && click && ready) mc.setScreen(new PackCreator(this));
+
         // bottom bar: classic menu + scene switcher
         String classic = "Классическое меню";
         float cw = Draw.widthF(classic, 7.5f, false);

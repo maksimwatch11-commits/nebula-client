@@ -17,6 +17,8 @@ public final class Interface extends Module {
     public final Setting.Bool shadow = add(new Setting.Bool("Text Shadow", true));
     public final Setting.Bool particles = add(new Setting.Bool("GUI Particles", true));
     public final Setting.Bool toasts = add(new Setting.Bool("Toast Notifications", true));
+    public final Setting.Action pack = add(new Setting.Action("Texture Pack Creator", "Open",
+            () -> net.minecraft.client.MinecraftClient.getInstance().setScreen(new dev.nebula.ui.PackCreator(net.minecraft.client.MinecraftClient.getInstance().currentScreen))));
     public final Setting.Action reset = add(new Setting.Action("Reset everything", "Reset", Modules::resetAll));
 
     private Interface() {

@@ -35,6 +35,8 @@ public final class Modules {
         reg(new Pvp.DamageNumbers());
         reg(new Pvp.CustomWorld());
         // HUD
+        reg(new TopBar());
+        reg(new Music());
         reg(new HudModules.Watermark());
         reg(new HudModules.ModuleList());
         reg(new HudModules.Fps());
@@ -60,6 +62,7 @@ public final class Modules {
         reg(new Cosmetics.Aura());
         reg(hotbar);
         reg(bars);
+        reg(new Cosmetics.Cape());
         reg(new Cosmetics.TargetHud());
         reg(new Cosmetics.Menu());
         emotes = new Pvp.Emotes();

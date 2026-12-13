@@ -44,6 +44,9 @@ public final class Realistic extends Module {
     private final Setting.Num vignette = add(new Setting.Num("Vignette", 0.35, 0.0, 0.8, 0.05));
     private final Setting.Bool drops = add(new Setting.Bool("Rain Lens Drops", true));
     private final Setting.Bool adaptive = add(new Setting.Bool("Adaptive Quality", true));
+    // v6: sky styles
+    private final Setting.Mode skyStyle = add(new Setting.Mode("Sky Style", 0, "Off", "Purple Nebula", "Pink Sunset", "Golden Hour", "Aurora", "Storm Clouds"));
+    private final Setting.Num skyPow = add(new Setting.Num("Sky Strength", 1.0, 0.3, 2.0, 0.1));
     // v4: scene awareness
     private final Setting.Bool occlusion = add(new Setting.Bool("Sun Occlusion", true));
     private final Setting.Bool eyes = add(new Setting.Bool("Eye Adaptation", true));
@@ -198,6 +201,33 @@ public final class Realistic extends Module {
             }
             c.fill(0, 0, sw, sh, Draw.alpha(0xFF0A1C4A, 0.12f * night * out * gp));
             c.fill(0, 0, sw, sh, Draw.alpha(0xFF2B3138, 0.12f * rain * out * gp));
+        }
+
+        // ---- sky style (tint + drifting cloud wisps above the horizon)
+        if (skyStyle.index > 0 && k > 0.01f && out > 0.05f) {
+            float yh0 = (float) Math.max(0.0, Math.min(sh, sh / 2.0 - Math.tan(pitch) * scale));
+            if (yh0 > 4f) {
+                int[][] pal = {{0xFF7A4DFF, 0xFFD36BFF, 0xFFFFB0F0}, {0xFFFF6FA0, 0xFFFFB36B, 0xFFFFE0C0},
+                        {0xFFFFA83D, 0xFFFFE08A, 0xFFFFF3C8}, {0xFF16C98A, 0xFF7A5CFF, 0xFFB8FFE0}, {0xFF2E3544, 0xFF6B7587, 0xFFB8C0CC}};
+                int[] pc = pal[skyStyle.index - 1];
+                float sp = (float) skyPow.value * k * out;
+                float base = skyStyle.index == 5 ? 0.45f : 0.30f;
+                Draw.vGrad(c, 0, 0, sw, yh0, Draw.alpha(pc[0], base * sp), Draw.alpha(pc[1], base * 0.55f * sp));
+                double tms = System.currentTimeMillis() / 1000.0;
+                int wn = ql == 0 ? 5 : 9;
+                for (int i = 0; i < wn; i++) {
+                    float h1 = hash(i + 300), h2 = hash(i + 400);
+                    float wx = (float) (((h1 + tms * (0.004 + 0.006 * h2)) % 1.4) - 0.2) * sw;
+                    float wy = yh0 * (0.08f + 0.72f * h2);
+                    float ww = sw * (0.28f + 0.3f * h1), wh = Math.max(6f, yh0 * (0.07f + 0.08f * h2));
+                    int wc = Draw.alpha(pc[2 - (i % 2)], 0.20f * sp);
+                    for (int j = 0; j < 3; j++) {
+                        float f = 1f - j * 0.28f;
+                        Draw.hGrad(c, wx - ww * f / 2, wy + j * wh / 3, ww * f / 2, wh / 3, 0, wc);
+                        Draw.hGrad(c, wx, wy + j * wh / 3, ww * f / 2, wh / 3, wc, 0);
+                    }
+                }
+            }
         }
 
         // ---- horizon haze (band at the real horizon, glowing toward the sun)

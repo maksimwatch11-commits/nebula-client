@@ -23,7 +23,8 @@ import java.util.Random;
  * the target in Cards mode every card is sliced into four pieces that fall apart.
  */
 public final class TargetEsp extends Module {
-    private final Setting.Mode style = add(new Setting.Mode("Style", 3, "Ring", "Box", "Ring + Box", "Ghosts", "Cards", "Marker"));
+    private final Setting.Mode style = add(new Setting.Mode("Style", 3, "Ring", "Box", "Ring + Box", "Ghosts", "Cards", "Marker", "Steam"));
+    private final Setting.Num steamCount = add(new Setting.Num("Steam Orbs", 18, 6, 40, 1));
     private final Setting.Bool info = add(new Setting.Bool("Name & Health", true));
     private final Setting.Bool healthColor = add(new Setting.Bool("Color by Health", true));
     private final Setting.Bool glow = add(new Setting.Bool("Glow", true));
@@ -123,7 +124,8 @@ public final class TargetEsp extends Module {
             }
             case 3 -> ghosts(c, sw, sh, k, w, h, c1, c2);
             case 4 -> cards(c, sw, sh, k, w, h, c1, c2);
-            default -> marker(c, sw, sh, k, w, h, th, c1, c2);
+            case 5 -> marker(c, sw, sh, k, w, h, th, c1, c2);
+            default -> steam(c, sw, sh, k, w, h, c1, c2);
         }
 
         if (info.value && Project.to(ex, ey + h + 0.35, ez, sw, sh, P)) {
@@ -204,6 +206,29 @@ public final class TargetEsp extends Module {
     }
 
     // ------------------------------------------------------------------ marker (rotating brackets)
+    /** Glowing orbs that spiral around the target like steam, each dragging a fading tail. */
+    private void steam(DrawContext c, int sw, int sh, float k, double w, double h, int c1, int c2) {
+        int n = (int) steamCount.value;
+        int tail = Perf.level > 0 ? 3 : 7;
+        for (int i = 0; i < n; i++) {
+            double ph = i / (double) n;
+            double rate = 0.8 + 0.7 * ((i * 37 % 11) / 11.0);
+            double h1 = (i * 53 % 17) / 17.0;
+            for (int j = tail; j >= 0; j--) {
+                double a = spin * rate * 1.6 + ph * Math.PI * 2 - j * 0.11;
+                double r = w + 0.22 + 0.16 * Math.sin(spin * 0.9 + i * 1.3 - j * 0.1);
+                double yy = ey + h * (0.5 + 0.5 * Math.sin(spin * 0.7 * rate + h1 * 6.28 - j * 0.08));
+                if (!Project.to(ex + Math.cos(a) * r, yy, ez + Math.sin(a) * r, sw, sh, P)) continue;
+                float f = 1f - j / (float) (tail + 1);
+                int col = Draw.lerp(c1, c2, (float) (0.5 + 0.5 * Math.sin(i + spin)));
+                float rad = (j == 0 ? 2.4f : 1.9f) * f + 0.4f;
+                if (j == 0 && glow.value) Draw.discFast(c, P[0], P[1], 7f, Draw.alpha(col, 0.10f * k));
+                if (glow.value) Draw.discFast(c, P[0], P[1], rad * 2.4f, Draw.alpha(col, 0.10f * f * k));
+                Draw.discFast(c, P[0], P[1], rad, Draw.alpha(j == 0 ? 0xFFFFFFFF : col, (j == 0 ? 0.95f : 0.55f * f) * k));
+            }
+        }
+    }
+
     private void marker(DrawContext c, int sw, int sh, float k, double w, double h, float th, int c1, int c2) {
         double cy = ey + h * 0.55;
         if (!Project.to(ex, cy, ez, sw, sh, P)) return;

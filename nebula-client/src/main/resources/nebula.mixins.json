@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.nebula.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["PlayerSkinMixin"],
+  "injectors": { "defaultRequire": 0 }
+}

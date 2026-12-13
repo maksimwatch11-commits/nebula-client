@@ -432,4 +432,26 @@ public final class Cosmetics {
             Draw.textMR(c, String.format(Locale.ROOT, "%.1f m", mc.player.distanceTo(last)), x + w - 10, y + 32, Draw.alpha(Theme.MUTED, a), 7f, false);
         }
     }
+
+    // ------------------------------------------------------------------ capes (needs the skin mixin)
+    public static final class Cape extends Module {
+        private static final String[] NAMES = {"Nebula", "Aurora", "Sunset", "Ocean", "Crimson", "Emerald", "Midnight", "Gold", "Ice", "Rose", "Void"};
+        private static Cape inst;
+        private final Setting.Mode style = add(new Setting.Mode("Cape", 0, NAMES));
+
+        public Cape() {
+            super("Capes", "Custom cape for your character (visible to you)", Category.COSMETICS);
+            inst = this;
+        }
+
+        public static net.minecraft.entity.player.SkinTextures apply(net.minecraft.entity.player.SkinTextures base) {
+            if (inst == null || !inst.enabled || base == null) return null;
+            String n = NAMES[inst.style.index].toLowerCase(Locale.ROOT);
+            net.minecraft.util.AssetInfo.TextureAssetInfo info = new net.minecraft.util.AssetInfo.TextureAssetInfo(
+                    net.minecraft.util.Identifier.of("nebula", "cape/" + n),
+                    net.minecraft.util.Identifier.of("nebula", "textures/cape/" + n + ".png"));
+            return base.withOverride(new net.minecraft.entity.player.SkinTextures.SkinOverride(
+                    java.util.Optional.empty(), java.util.Optional.of(info), java.util.Optional.empty(), java.util.Optional.empty()));
+        }
+    }
 }

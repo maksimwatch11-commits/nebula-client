@@ -2,8 +2,6 @@ package dev.nebula.modules;
 
 import dev.nebula.settings.Setting;
 import dev.nebula.util.Perf;
-import net.minecraft.client.option.CloudRenderMode;
-import net.minecraft.client.option.ParticlesMode;
 import net.minecraft.client.gui.screen.DeathScreen;
 
 public final class Utility {
@@ -80,8 +78,21 @@ public final class Utility {
         private int oView, oSim, oBlend, oMax;
         private double oEnt;
         private boolean oShadow;
-        private ParticlesMode oParticles;
-        private CloudRenderMode oClouds;
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        private static void rawSet(net.minecraft.client.option.SimpleOption opt, Object v) {
+            if (v != null) opt.setValue(v);
+        }
+
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        private static void setEnum(net.minecraft.client.option.SimpleOption opt, int ordinal) {
+            Object cur = opt.getValue();
+            if (!(cur instanceof Enum<?> e)) return;
+            Object[] cs = e.getDeclaringClass().getEnumConstants();
+            if (cs != null && ordinal >= 0 && ordinal < cs.length) opt.setValue(cs[ordinal]);
+        }
+
+        private Object oParticles;
+        private Object oClouds;
         private int tick, curView, samples, lastPreset = -1;
         private long sum;
         private boolean limited;
@@ -130,9 +141,9 @@ public final class Utility {
             if (shadows.value) mc.options.getEntityShadows().setValue(false);
             if (blend.value) mc.options.getBiomeBlendRadius().setValue(Math.min(oBlend, v[3]));
             if (particles.value) {
-                mc.options.getParticles().setValue(v[4] >= 2 ? ParticlesMode.MINIMAL : v[4] == 1 ? ParticlesMode.DECREASED : ParticlesMode.ALL);
+                setEnum(mc.options.getParticles(), v[4] >= 2 ? 2 : v[4] == 1 ? 1 : 0);
             }
-            if (clouds.value) mc.options.getCloudRenderMode().setValue(CloudRenderMode.OFF);
+            if (clouds.value) setEnum(mc.options.getCloudRenderMode(), 0);
         }
 
         public void restore() {
@@ -146,8 +157,8 @@ public final class Utility {
                 mc.options.getEntityDistanceScaling().setValue(oEnt);
                 mc.options.getEntityShadows().setValue(oShadow);
                 mc.options.getBiomeBlendRadius().setValue(oBlend);
-                mc.options.getParticles().setValue(oParticles);
-                mc.options.getCloudRenderMode().setValue(oClouds);
+                rawSet(mc.options.getParticles(), oParticles);
+                rawSet(mc.options.getCloudRenderMode(), oClouds);
                 mc.options.getMaxFps().setValue(oMax);
             } catch (Throwable ignored) {
             }

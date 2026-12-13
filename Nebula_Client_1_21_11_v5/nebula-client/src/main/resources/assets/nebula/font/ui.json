@@ -1,0 +1,4 @@
+{"providers":[
+{"type":"ttf","file":"nebula:ui.ttf","size":11.0,"oversample":4.0,"shift":[0.0,0.0]},
+{"type":"ttf","file":"nebula:ui2.ttf","size":11.0,"oversample":4.0,"shift":[0.0,0.0]}
+]}
